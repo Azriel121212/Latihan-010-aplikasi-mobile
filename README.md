@@ -1,97 +1,174 @@
-# Notification API + Web Admin (Python Flask + MySQL)
+# Notification API & Web Admin (`notification_api`)
 
-Backend untuk **Materi 8 (API Fundamental)** dan **Materi 9 (Flutter + API)**.
-Satu aplikasi Flask yang melayani dua client:
+Backend REST API dan Web Admin berbasis **Python Flask**, **MySQL**, dan **Firebase Cloud Messaging (FCM HTTP v1)** untuk manajemen user, registrasi FCM token perangkat, serta pengiriman dan pelacakan riwayat push notification kampus.
 
-```
- Web Admin (browser) ──fetch + X-API-Key──────────┐
-                                                  ▼
-                                         Flask  /api/...  ──► MySQL (kampus_notif)
-                                                  ▲       └─► FCM ──► HP
- Aplikasi Flutter ──http + Bearer Firebase ID token┘
-```
+Proyek ini dibuat untuk memenuhi tugas **Latihan Bab 7 — Dasar-Dasar API & Membangun REST API dengan Flask + MySQL** pada mata kuliah **Aplikasi Mobile (KB1185)**.
 
-## Struktur
+## Identitas Mahasiswa
 
-```
+| Keterangan | Detail |
+| :--- | :--- |
+| **Nama** | Chaerul Azriel Ardiansyah |
+| **NIM** | 1124160129 |
+| **Kelas** | TI24PSE1 |
+| **Program Studi** | Teknik Informatika — Institut Teknologi dan Bisnis Bina Sarana Global |
+| **Mata Kuliah** | Aplikasi Mobile (KB1185) |
+| **Dosen Pengampu** | I Ketut Gunawan, S.Kom., M.T.I. |
+
+---
+
+## Fitur Utama & Pengembangan Latihan Bab 7
+
+Selain fitur dasar REST API dan Web Admin, proyek ini mencakup seluruh implementasi latihan Bab 7:
+
+1. **(a) Filter Angkatan di Halaman Data User**
+   - Menambahkan dropdown filter angkatan (`2022`, `2023`, `2024`) pada toolbar `templates/users.html`.
+   - Mengirimkan query parameter `GET /api/users?angkatan=<tahun>` secara otomatis saat filter diubah.
+
+2. **(b) Kirim Notifikasi per Prodi**
+   - **Database:** Memperbarui tipe kolom `target_type` pada tabel `notifications` menjadi `ENUM('user', 'all', 'topic', 'prodi')`.
+   - **Backend (`routes/admin_api.py`):** Menambahkan validasi field `prodi` (`422` jika kosong), menentukan daftar penerima aktif berdasarkan prodi (`WHERE prodi = %s AND is_active = 1`), dan mengirimkan push notification ke seluruh device milik penerima.
+   - **Web Admin (`templates/send.html`):** Menambahkan opsi target **Per prodi** beserta dropdown prodi dinamis yang dimuat dari `GET /api/prodi`.
+   - **Riwayat (`templates/history.html`):** Menampilkan label tujuan `🎓 prodi: <nama_prodi>` pada tabel riwayat notifikasi.
+
+3. **(c) Endpoint Riwayat Notifikasi per User + Bonus UI**
+   - **Backend (`routes/admin_api.py`):** Menambahkan endpoint `GET /api/users/<id>/notifications` dengan `JOIN` antara tabel `notification_recipients` dan `notifications`, mengembalikan status `404` jika user tidak ditemukan, serta memformat kolom `data` menggunakan `clean_notification()`.
+   - **Bonus (`templates/users.html`):** Menampilkan daftar **Notifikasi Diterima** beserta waktu kirim dan badge status baca (`dibaca` / `belum dibaca`) langsung di dalam kartu **Ubah User**.
+
+---
+
+## Struktur Folder
+
+```text
 notification_api/
-├── app.py              ← titik masuk: daftar blueprint, error handler JSON
-├── config.py           ← membaca .env
-├── db.py               ← koneksi MySQL (PyMySQL) + query_all / query_one / execute
-├── auth.py             ← @require_api_key (web admin) & @require_firebase_user (Flutter)
-├── fcm.py              ← kirim ke FCM HTTP v1 (service account)
-├── responses.py        ← format JSON seragam {success, message, data}
+├── app.py                  # Entry point Flask, registrasi blueprint & error handler JSON
+├── config.py               # Pembacaan konfigurasi dari file .env
+├── db.py                   # Koneksi PyMySQL + helper query_all, query_one, execute
+├── responses.py            # Format respons JSON seragam ok() dan error()
+├── auth.py                 # Decorator @require_api_key & @require_firebase_user
+├── fcm.py                  # Pengiriman push notification ke FCM HTTP v1
 ├── routes/
-│   ├── admin_api.py    ← /api/users, /api/devices, /api/notifications, /api/stats
-│   ├── mobile_api.py   ← /api/me/...  (profil, device, kotak masuk)
-│   └── web.py          ← halaman HTML web admin
-├── templates/          ← send, users, devices, history (data diambil via fetch)
-├── static/api.js       ← fungsi api() untuk memanggil API dari browser
-├── schema.sql          ← struktur database
-├── seed.sql            ← data contoh (opsional)
-├── Dockerfile, docker-compose.yml  ← alternatif menjalankan dengan Docker
-└── API_Postman_Collection.json
+│   ├── admin_api.py        # Endpoint Web Admin (/api/...) dengan header X-API-Key
+│   ├── mobile_api.py       # Endpoint Aplikasi Flutter (/api/me/...) dengan Bearer Token
+│   ├── helpers.py          # Validasi profil & pembersihan payload respons
+│   └── web.py              # Route halaman HTML Web Admin
+├── templates/              # base.html, send.html, users.html, devices.html, history.html
+├── static/                 # api.js (fetch wrapper) & style.css
+├── schema.sql              # Struktur tabel database kampus_notif
+├── seed.sql                # Data contoh awal (5 user)
+├── requirements.txt        # Daftar dependensi Python
+├── docker-compose.yml      # Konfigurasi alternatif menggunakan Docker
+├── .env.example            # Template konfigurasi environment
+└── .gitignore              # Mengabaikan .env, venv/, dan service-account.json
 ```
 
-## Menjalankan
+---
 
-1. **MySQL**: buka Laragon → *Start All*. Import `schema.sql`, lalu `seed.sql` (opsional),
-   lewat HeidiSQL/phpMyAdmin, atau:
+## Cara Menjalankan Proyek
+
+### Opsi 1: Laragon + Python Virtual Environment (Rekomendasi)
+
+1. **Jalankan MySQL di Laragon**
+   Buka Laragon, klik **Start All**, dan pastikan layanan **MySQL** berjalan pada port `3306`.
+
+2. **Import Database**
+   Import `schema.sql` dan `seed.sql` melalui HeidiSQL atau terminal MySQL:
    ```bash
    mysql -u root < schema.sql
    mysql -u root < seed.sql
    ```
-2. **Konfigurasi**: salin `.env.example` menjadi `.env`, lalu isi `ADMIN_API_KEY`.
-3. **Service account**: memakai `../notification_sender/service-account.json` (materi 7) secara otomatis,
-   atau taruh `service-account.json` di folder ini.
-4. **Install & jalankan**:
+   Pastikan kolom `target_type` sudah mendukung nilai `'prodi'`:
+   ```sql
+   USE kampus_notif;
+   ALTER TABLE notifications
+     MODIFY target_type ENUM('user', 'all', 'topic', 'prodi') NOT NULL;
+   ```
+
+3. **Siapkan Virtual Environment & Install Dependensi**
    ```bash
-   cd notification_api
    python -m venv venv
-   venv\Scripts\activate          # Windows  (Linux/macOS: source venv/bin/activate)
+   venv\Scripts\activate
    pip install -r requirements.txt
+   ```
+
+4. **Konfigurasi File `.env` dan Service Account Firebase**
+   Salin `.env.example` menjadi `.env`:
+   ```bash
+   copy .env.example .env
+   ```
+   Sesuaikan isi `.env`:
+   ```env
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_USER=root
+   DB_PASSWORD=
+   DB_NAME=kampus_notif
+
+   ADMIN_API_KEY=isi-kunci-rahasia-admin-anda
+   SERVICE_ACCOUNT_FILE=service-account.json
+
+   HOST=0.0.0.0
+   PORT=5000
+   ```
+   Letakkan file `service-account.json` dari Firebase Console di root folder `notification_api/`.
+
+5. **Jalankan Server Flask**
+   ```bash
    python app.py
    ```
-5. Buka http://localhost:5000, isi **API Key** di kanan atas, lalu klik **Simpan**.
+   Akses Web Admin di browser melalui `http://localhost:5000`, lalu masukkan nilai `ADMIN_API_KEY` di pojok kanan atas dan klik **Simpan**.
 
-Saat start, terminal mencetak alamat untuk emulator (`10.0.2.2`) dan untuk HP fisik (IP WiFi laptop).
-
-## Alternatif: Docker Compose (tanpa Laragon & venv)
-
-Cukup **Docker Desktop**. MySQL, API, dan web admin berjalan dalam container.
+### Opsi 2: Docker Compose
 
 ```bash
-cd notification_api
-copy .env.example .env          # Linux/macOS: cp .env.example .env  → isi ADMIN_API_KEY
-docker compose up --build       # Ctrl+C untuk berhenti
+copy .env.example .env
+# Isi ADMIN_API_KEY di .env dan sediakan service-account.json
+docker compose up --build
 ```
 
-| Service | Isi | Dari laptop |
-|---|---|---|
-| `db`  | MySQL 8.4. `schema.sql` + `seed.sql` di-import **otomatis** saat pertama kali | `127.0.0.1:3307`, user `root`, password `MYSQL_ROOT_PASSWORD` (default `rahasia`) |
-| `api` | Flask `app.py` (API + web admin) | http://localhost:5000, emulator `http://10.0.2.2:5000/api` |
+---
 
-- Folder ini di-mount ke container, jadi perubahan file `.py`/`html`/`js` langsung terpakai (Flask auto-restart).
-- `service-account.json` diberikan sebagai *Docker secret* (default `../notification_sender/service-account.json`, ubah lewat `SERVICE_ACCOUNT_PATH`), jadi tidak ikut masuk image. `.env` juga tidak ikut masuk image.
-- Port 3307 dipakai agar tidak bentrok dengan MySQL Laragon. Matikan `python app.py` lokal dulu karena sama-sama memakai port 5000.
+## Daftar Endpoint Admin API
 
-| Perintah | Fungsi |
-|---|---|
-| `docker compose up -d --build` | Jalankan di background |
-| `docker compose logs -f api` | Lihat log Flask |
-| `docker compose down` | Hentikan (data MySQL tetap ada) |
-| `docker compose down -v` | Hentikan + **hapus data**. Saat `up` berikutnya, `schema.sql`/`seed.sql` di-import ulang |
-| `docker compose exec db mysql -uroot -prahasia kampus_notif` | Masuk ke console MySQL |
+Semua endpoint di bawah prefix `/api` (kecuali `/api/health`) wajib menyertakan header:
+```http
+X-API-Key: <ADMIN_API_KEY>
+```
 
-## Endpoint
+| Method | Endpoint | Fungsi |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Mengecek status server (tanpa API key) |
+| `GET` | `/api/stats` | Ringkasan jumlah user, device, notifikasi, dan belum dibaca |
+| `GET` | `/api/users` | Daftar user (mendukung filter `?search=&prodi=&angkatan=&role=`) |
+| `GET` | `/api/users/<id>` | Detail user beserta daftar device dan statistik notifikasi |
+| `PUT` | `/api/users/<id>` | Mengubah data user (termasuk `role` dan `is_active`) |
+| `DELETE` | `/api/users/<id>` | Menghapus user beserta device & kotak masuknya |
+| `GET` | `/api/users/<id>/notifications` | Daftar notifikasi yang diterima user beserta status bacanya |
+| `GET` | `/api/prodi` | Daftar prodi beserta jumlah user untuk dropdown |
+| `GET` | `/api/devices` | Daftar seluruh device / FCM token dan pemiliknya |
+| `DELETE` | `/api/devices/<id>` | Menghapus device |
+| `GET` | `/api/notifications` | Riwayat seluruh notifikasi terkirim |
+| `GET` | `/api/notifications/<id>` | Detail notifikasi beserta penerima & respons FCM |
+| `POST` | `/api/notifications` | Mengirim notifikasi FCM (`user`, `all`, `topic`, atau `prodi`) & simpan ke DB |
 
-| Untuk | Header | Endpoint |
-|---|---|---|
-| Umum | – | `GET /api/health` |
-| Web admin | `X-API-Key` | `GET /api/stats`, `GET/PUT/DELETE /api/users[/<id>]`, `GET /api/prodi`, `GET/DELETE /api/devices[/<id>]`, `GET/POST /api/notifications`, `GET /api/notifications/<id>` |
-| Aplikasi | `Authorization: Bearer <Firebase ID token>` | `POST /api/me/login`, `GET/PUT /api/me`, `POST/DELETE /api/me/devices`, `GET /api/me/notifications`, `PATCH /api/me/notifications/<id>/read`, `PATCH /api/me/notifications/read-all` |
+### Contoh Payload `POST /api/notifications` (Per Prodi)
 
-Rincian tiap endpoint ada di docstring `routes/admin_api.py` dan `routes/mobile_api.py`,
-dan contoh request ada di `API_Postman_Collection.json`.
+```json
+{
+  "target_type": "prodi",
+  "prodi": "Sistem Informasi",
+  "title": "Jadwal UTS Sistem Informasi",
+  "body": "UTS dimulai hari Senin pukul 08.00 WIB.",
+  "image": null,
+  "data": {
+    "kategori": "pengumuman"
+  }
+}
+```
 
-> ⚠️ `.env` dan `service-account.json` berisi rahasia. Keduanya sudah ada di `.gitignore`, jadi jangan dibagikan.
+---
+
+## Catatan Keamanan
+
+- File `.env`, `service-account.json`, dan folder `venv/` **tidak di-commit** ke repository karena sudah didaftarkan di `.gitignore`.
+- Seluruh query database menggunakan parameterized query (`%s`) untuk mencegah SQL Injection.
