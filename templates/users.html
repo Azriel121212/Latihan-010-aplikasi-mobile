@@ -66,6 +66,8 @@
         <button type="button" class="danger" id="btnDelete">Hapus User</button>
     </form>
     <div id="editMsg" class="alert" hidden></div>
+    <h3>Notifikasi Diterima</h3>
+    <ul id="fNotifs"></ul>
 </div>
 {% endblock %}
 
@@ -105,7 +107,10 @@
     }
 
     async function openUser(id) {
-        const { data: u } = await api('GET', `/api/users/${id}`);
+        const [{ data: u }, { data: notifs }] = await Promise.all([
+            api('GET', `/api/users/${id}`),
+            api('GET', `/api/users/${id}/notifications`),
+        ]);
         currentId = id;
         $('editEmail').textContent = u.email;
         $('fName').value = u.name || '';
@@ -117,6 +122,13 @@
         $('fActive').checked = u.is_active;
         $('fDevices').textContent = `${u.devices.length} device · menerima ${u.notification_stats.received} notifikasi, ` +
             `${u.notification_stats.read_count} sudah dibaca`;
+        $('fNotifs').innerHTML = notifs.map(n => `
+        <li><b>${esc(n.title)}</b> — ${esc(n.body)}
+            <span class="muted">(${formatDate(n.created_at)})</span>
+            ${n.is_read
+                ? `<span class="badge green">dibaca ${formatDate(n.read_at)}</span>`
+                : '<span class="badge">belum dibaca</span>'}
+        </li>`).join('') || '<li class="muted">Belum menerima notifikasi</li>';
         $('editMsg').hidden = true;
         $('editCard').hidden = false;
         $('editCard').scrollIntoView({ behavior: 'smooth' });
