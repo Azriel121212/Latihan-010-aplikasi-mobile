@@ -52,6 +52,12 @@ notification_api/
 │   ├── mobile_api.py       # Endpoint Aplikasi Flutter (/api/me/...) dengan Bearer Token
 │   ├── helpers.py          # Validasi profil & pembersihan payload respons
 │   └── web.py              # Route halaman HTML Web Admin
+├── screenshots/            # Bukti screenshot hasil pengujian Web Admin & Postman
+│   ├── 01-filter-angkatan.png
+│   ├── 02-kirim-per-prodi.png
+│   ├── 03-riwayat-prodi.png
+│   ├── 04-postman-user-notifications.png
+│   └── 05-notifikasi-diterima-user.png
 ├── templates/              # base.html, send.html, users.html, devices.html, history.html
 ├── static/                 # api.js (fetch wrapper) & style.css
 ├── schema.sql              # Struktur tabel database kampus_notif
@@ -165,6 +171,25 @@ X-API-Key: <ADMIN_API_KEY>
   }
 }
 ```
+
+---
+
+## Screenshot Hasil Pengujian
+
+### 1. Filter Angkatan pada Halaman Data User — Latihan (a)
+![Filter Angkatan](screenshots/Datauser.png)
+
+### 2. Form Kirim Notifikasi Target Per Prodi — Latihan (b)
+![Kirim Notifikasi Per Prodi](screenshots/notif_perprodi.png)
+
+### 3. Label Tujuan Prodi pada Halaman Riwayat — Latihan (b)
+![Riwayat Notifikasi Prodi](screenshots/riwayat.png)
+
+### 4. Uji Endpoint `GET /api/users/<id>/notifications` di Postman — Latihan (c)
+![Postman User Notifications](screenshots/endpoint.png)
+
+### 5. Daftar Notifikasi Diterima di Form Ubah User — Bonus Latihan (c)
+![Notifikasi Diterima User](screenshots/notifikasi_diterima.png)
 
 ---
 
