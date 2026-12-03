@@ -191,6 +191,13 @@ X-API-Key: <ADMIN_API_KEY>
 ### 5. Daftar Notifikasi Diterima di Form Ubah User — Bonus Latihan (c)
 ![Notifikasi Diterima User](screenshots/notifikasi_diterima.png)
 
+### 6. Notifikasi Berhasil Masuk ke HP
+Notifikasi yang dikirim dari Web Admin berhasil diterima secara *real-time* pada panel notifikasi HP.
+
+<p align="center">
+  <img src="screenshots/hp.jpeg" alt="Notifikasi Berhasil Masuk ke HP" width="320" />
+</p>
+
 ---
 
 ## Catatan Keamanan
