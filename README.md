@@ -177,7 +177,7 @@ X-API-Key: <ADMIN_API_KEY>
 ## Screenshot Hasil Pengujian
 
 ### 1. Filter Angkatan pada Halaman Data User — Latihan (a)
-![Filter Angkatan](screenshots/Datauser.png)
+![Filter Angkatan](screenshots/datasemua.png)
 
 ### 2. Form Kirim Notifikasi Target Per Prodi — Latihan (b)
 ![Kirim Notifikasi Per Prodi](screenshots/notif_perprodi.png)
