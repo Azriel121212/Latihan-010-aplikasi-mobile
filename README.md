@@ -52,20 +52,23 @@ notification_api/
 │   ├── mobile_api.py       # Endpoint Aplikasi Flutter (/api/me/...) dengan Bearer Token
 │   ├── helpers.py          # Validasi profil & pembersihan payload respons
 │   └── web.py              # Route halaman HTML Web Admin
-├── screenshots/            # Bukti screenshot hasil pengujian Web Admin & Postman
-│   ├── 01-filter-angkatan.png
-│   ├── 02-kirim-per-prodi.png
-│   ├── 03-riwayat-prodi.png
-│   ├── 04-postman-user-notifications.png
-│   └── 05-notifikasi-diterima-user.png
+├── screenshots/            # Bukti screenshot hasil pengujian Web Admin, Postman & HP
+│   ├── datasemua.png
+│   ├── notif_perprodi.png
+│   ├── riwayat.png
+│   ├── endpoint.png
+│   ├── notifikasi_diterima.png
+│   └── hp.jpeg
 ├── templates/              # base.html, send.html, users.html, devices.html, history.html
 ├── static/                 # api.js (fetch wrapper) & style.css
 ├── schema.sql              # Struktur tabel database kampus_notif
-├── seed.sql                # Data contoh awal (5 user)
+├── seed.sql                # Data contoh awal
 ├── requirements.txt        # Daftar dependensi Python
+├── Dockerfile              # Konfigurasi image Docker
 ├── docker-compose.yml      # Konfigurasi alternatif menggunakan Docker
 ├── .env.example            # Template konfigurasi environment
-└── .gitignore              # Mengabaikan .env, venv/, dan service-account.json
+├── .gitignore              # Mengabaikan .env, venv/, dan service-account.json
+└── Notification API - Admin.postman_collection.json  # Koleksi endpoint Postman
 ```
 
 ---
@@ -140,6 +143,8 @@ Semua endpoint di bawah prefix `/api` (kecuali `/api/health`) wajib menyertakan 
 ```http
 X-API-Key: <ADMIN_API_KEY>
 ```
+
+Koleksi seluruh endpoint di bawah juga tersedia pada file `Notification API - Admin.postman_collection.json` untuk langsung di-import ke Postman.
 
 | Method | Endpoint | Fungsi |
 | :--- | :--- | :--- |
