@@ -15,8 +15,6 @@ Proyek ini dibuat untuk memenuhi tugas **Latihan Bab 7 — Dasar-Dasar API & Mem
 | **Mata Kuliah** | Aplikasi Mobile (KB1185) |
 | **Dosen Pengampu** | I Ketut Gunawan, S.Kom., M.T.I. |
 
----
-
 ## Fitur Utama & Pengembangan Latihan Bab 7
 
 Selain fitur dasar REST API dan Web Admin, proyek ini mencakup seluruh implementasi latihan Bab 7:
@@ -34,8 +32,6 @@ Selain fitur dasar REST API dan Web Admin, proyek ini mencakup seluruh implement
 3. **(c) Endpoint Riwayat Notifikasi per User + Bonus UI**
    - **Backend (`routes/admin_api.py`):** Menambahkan endpoint `GET /api/users/<id>/notifications` dengan `JOIN` antara tabel `notification_recipients` dan `notifications`, mengembalikan status `404` jika user tidak ditemukan, serta memformat kolom `data` menggunakan `clean_notification()`.
    - **Bonus (`templates/users.html`):** Menampilkan daftar **Notifikasi Diterima** beserta waktu kirim dan badge status baca (`dibaca` / `belum dibaca`) langsung di dalam kartu **Ubah User**.
-
----
 
 ## Struktur Folder
 
@@ -70,8 +66,6 @@ notification_api/
 ├── .gitignore              # Mengabaikan .env, venv/, dan service-account.json
 └── Notification API - Admin.postman_collection.json  # Koleksi endpoint Postman
 ```
-
----
 
 ## Cara Menjalankan Proyek
 
@@ -135,8 +129,6 @@ copy .env.example .env
 docker compose up --build
 ```
 
----
-
 ## Daftar Endpoint Admin API
 
 Semua endpoint di bawah prefix `/api` (kecuali `/api/health`) wajib menyertakan header:
@@ -177,8 +169,6 @@ Koleksi seluruh endpoint di bawah juga tersedia pada file `Notification API - Ad
 }
 ```
 
----
-
 ## Screenshot Hasil Pengujian
 
 ### 1. Filter Angkatan pada Halaman Data User — Latihan (a)
@@ -202,8 +192,6 @@ Notifikasi yang dikirim dari Web Admin berhasil diterima secara *real-time* pada
 <p align="center">
   <img src="screenshots/hp.jpeg" alt="Notifikasi Berhasil Masuk ke HP" width="320" />
 </p>
-
----
 
 ## Catatan Keamanan
 
