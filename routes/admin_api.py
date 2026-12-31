@@ -173,7 +173,7 @@ def delete_device(device_id):
 # --------------------------------------------------------- NOTIFICATIONS
 @bp.get("/notifications")
 def list_notifications():
-    limit = min(request.args.get("limit", 50, type=int), 200)
+    limit = max(1, min(request.args.get("limit", 50, type=int), 200))
     rows = query_all(
         "SELECT n.*, COUNT(r.id) AS recipient_count, COALESCE(SUM(r.is_read), 0) AS read_count "
         "FROM notifications n LEFT JOIN notification_recipients r ON r.notification_id = n.id "

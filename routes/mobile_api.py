@@ -144,7 +144,7 @@ def my_notifications():
     """
     if g.user is None:
         return _need_login_first()
-    limit = min(request.args.get("limit", 20, type=int), 100)
+    limit = max(1, min(request.args.get("limit", 20, type=int), 100))
     offset = max(request.args.get("offset", 0, type=int), 0)
     only_unread = request.args.get("unread") in ("1", "true")
 
