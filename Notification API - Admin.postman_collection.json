@@ -291,14 +291,15 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/api/notifications/1",
+          "raw": "{{base_url}}/api/users/1/notifications",
           "host": [
             "{{base_url}}"
           ],
           "path": [
             "api",
-            "notifications",
-            "1"
+            "users",
+            "1",
+            "notifications"
           ]
         }
       },
